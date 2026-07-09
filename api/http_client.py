@@ -17,7 +17,7 @@ def handle_response(response: requests.Response) -> tuple[bool, str]:
 
     basic_errors = {
         400: "Некорректный запрос.",
-        401: "Требуется авторизация. Необходимо указать API ключ в переменной окружения OPENWEATHER_API_KEY",
+        401: "Требуется авторизация. Необходимо указать API ключ в переменной окружения EXCHANGERATE_API_KEY",
         403: "Доступ запрещен.",
         404: "Ресурс не найден.",
         429: "Слишком много запросов.",
@@ -30,6 +30,21 @@ def handle_response(response: requests.Response) -> tuple[bool, str]:
     reason = basic_errors.get(response.status_code, "Неизвестная ошибка.")
     return False, f"Ошибка {response.status_code}: {reason}"
 
+
+def _get_json_error(response: requests.Response) -> str | None:
+    """Извлекает текст ошибки из JSON-ответа API (поле success: false)."""
+    try:
+        data = response.json()
+    except ValueError:
+        return None
+
+    if not isinstance(data, dict) or data.get("success") is not False:
+        return None
+
+    error = data.get("error", {})
+    if isinstance(error, dict):
+        return error.get("info", "Не удалось выполнить запрос.")
+    return "Не удалось выполнить запрос."
 
 
 def _should_retry_response(response: requests.Response) -> bool:
@@ -86,6 +101,11 @@ def _request_with_retries(
         is_success, message = handle_response(response)
         if not is_success:
             print(message)
+            return None
+
+        json_error = _get_json_error(response)
+        if json_error:
+            print(json_error)
             return None
         return response
 

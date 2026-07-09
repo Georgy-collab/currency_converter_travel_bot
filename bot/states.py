@@ -1,0 +1,10 @@
+"""Константы состояний диалога."""
+
+IDLE = "idle"
+TRIP_HOME_COUNTRY = "trip_home_country"
+TRIP_DEST_COUNTRY = "trip_dest_country"
+TRIP_RATE_CONFIRM = "trip_rate_confirm"
+TRIP_CUSTOM_RATE = "trip_custom_rate"
+TRIP_INITIAL_AMOUNT = "trip_initial_amount"
+SET_RATE = "set_rate"
+PENDING_EXPENSE = "pending_expense"
