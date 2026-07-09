@@ -31,6 +31,7 @@ def handle_response(response: requests.Response) -> tuple[bool, str]:
     return False, f"Ошибка {response.status_code}: {reason}"
 
 
+
 def _should_retry_response(response: requests.Response) -> bool:
     """Определяет, нужно ли повторить запрос по коду ответа (429 — слишком
     много запросов).
